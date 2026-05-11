@@ -92,6 +92,10 @@ class Chessboard{
         U64 turnHash;
         U64 WKChash, WQChash, BKChash, BQChash;
 
+
+        bool whiteCastled = false;
+        bool blackCastled = false;
+
     public:
 
         //hash method
@@ -109,6 +113,11 @@ class Chessboard{
         bool isAttacked(U8 square, U8 color);
         U8 whiteKingSquare();
         U8 blackKingSquare();
+
+        
+
+        bool getIfCastledW();
+        bool getIfCastledB();
 
         void move(const Move& move); //sending address of move. cant change.
         void undo();

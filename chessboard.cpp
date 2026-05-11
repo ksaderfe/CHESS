@@ -132,6 +132,14 @@ U8 Chessboard::isTerminal(){
 
 
 
+bool Chessboard::getIfCastledW(){
+    return whiteCastled;
+}
+
+bool Chessboard::getIfCastledB(){
+    return blackCastled;
+}
+
 
 
 
@@ -367,8 +375,14 @@ void Chessboard::pseudoMoves(Move* moves, int& numMoves){
 
         //castling
 
-        if(stateStack[stackIndex].WKC && !(piecesBoard & 0x0000000000000060) && !isAttacked(4, BLACK) && !isAttacked(5, BLACK)) moves[numMoves++] = {4, 6, EMPTY};
-        if(stateStack[stackIndex].WQC && !(piecesBoard & 0x000000000000000e) && !isAttacked(4, BLACK) && !isAttacked(3, BLACK)) moves[numMoves++] = {4, 2, EMPTY};
+        if(stateStack[stackIndex].WKC && !(piecesBoard & 0x0000000000000060) && !isAttacked(4, BLACK) && !isAttacked(5, BLACK)){
+            moves[numMoves++] = {4, 6, EMPTY};
+            whiteCastled = true;
+        }
+        if(stateStack[stackIndex].WQC && !(piecesBoard & 0x000000000000000e) && !isAttacked(4, BLACK) && !isAttacked(3, BLACK)){
+            moves[numMoves++] = {4, 2, EMPTY};
+            whiteCastled = true;
+        }
 
         //diagonal moves white
 
@@ -552,9 +566,14 @@ void Chessboard::pseudoMoves(Move* moves, int& numMoves){
 
         //castling
 
-        if(stateStack[stackIndex].BKC && !(piecesBoard & 0x6000000000000000) && !isAttacked(60, WHITE) && !isAttacked(61, WHITE)) moves[numMoves++] = {60, 62, EMPTY};
-        if(stateStack[stackIndex].BQC && !(piecesBoard & 0x0e00000000000000) && !isAttacked(60, WHITE) && !isAttacked(59, WHITE)) moves[numMoves++] = {60, 58, EMPTY};
-
+        if(stateStack[stackIndex].BKC && !(piecesBoard & 0x6000000000000000) && !isAttacked(60, WHITE) && !isAttacked(61, WHITE)){
+            moves[numMoves++] = {60, 62, EMPTY};
+            blackCastled = true;
+        }
+        if(stateStack[stackIndex].BQC && !(piecesBoard & 0x0e00000000000000) && !isAttacked(60, WHITE) && !isAttacked(59, WHITE)){
+            moves[numMoves++] = {60, 58, EMPTY};
+            blackCastled = true;
+        }
         //diagonal moves black
 
         bb = stateStack[stackIndex].bitboards[BLACK_BISHOP] | stateStack[stackIndex].bitboards[BLACK_QUEEN];

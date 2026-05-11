@@ -32,6 +32,8 @@
 
 
 
+
+
 //===================BOARD EVALUATION===================//
 
 const int pieceValue[] = { 100, 300, 300, 500, 900, 0, -100, -300, -300, -500, -900, 0, 0};
@@ -44,15 +46,24 @@ int Search::evaluate(Chessboard& board){
     int score=0;
 
 
-
-
-
     for(int i=0; i<12; i++)
         score += popcount(bitboards[i]) * pieceValue[i]; //very primitive for now (add position of pieces for sure)
 
 
-    //KNIGHTS
-    
+
+    U8 whiteKingLoc = board.whiteKingSquare();
+    U8 blackKingLoc = board.blackKingSquare();
+
+    //WHITE KNIGHTS
+    score += popcount(bitboards[1] & CENTER)*30;  
+    score += popcount(bitboards[1] & NEAR_CENTER)*15; 
+    score -= popcount(bitboards[1] & CORNERS)*30;
+    score -= popcount(bitboards[1] & EDGES)*50;
+   
+
+
+   
+
 
 
 
