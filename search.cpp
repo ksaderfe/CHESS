@@ -47,23 +47,73 @@ int Search::evaluate(Chessboard& board){
 
 
     for(int i=0; i<12; i++)
-        score += popcount(bitboards[i]) * pieceValue[i]; //very primitive for now (add position of pieces for sure)
+        score += popcount(bitboards[i]) * pieceValue[i];
 
 
 
-    U8 whiteKingLoc = board.whiteKingSquare();
-    U8 blackKingLoc = board.blackKingSquare();
+
+    GameStage stage = board.getGameStage(bitboards);
+
 
     //WHITE KNIGHTS
     score += popcount(bitboards[1] & CENTER)*30;  
     score += popcount(bitboards[1] & NEAR_CENTER)*15; 
     score -= popcount(bitboards[1] & CORNERS)*30;
     score -= popcount(bitboards[1] & EDGES)*50;
-   
-
 
    
 
+
+    //BLACK KNIGHTS
+    score -= popcount(bitboards[7] & CENTER)*30;  
+    score -= popcount(bitboards[7] & NEAR_CENTER)*15; 
+    score += popcount(bitboards[7] & CORNERS)*30;
+    score += popcount(bitboards[7] & EDGES)*50;
+    
+    
+
+U64 CENTRE_WHITE_PAWNS = bitboards[WHITE_PAWN] & CENTER;
+    if(popcount(CENTRE_WHITE_PAWNS) != 0){
+        int amount = board.protectedAreaByWhitePawn(bitboards, CENTRE_WHITE_PAWNS);
+
+            score += 60*amount;
+            score -= 20*(popcount(CENTRE_WHITE_PAWNS) - amount);
+    }
+    else
+        score-=60;
+
+
+
+U64 CENTRE_BLACK_PAWNS = bitboards[BLACK_PAWN] & CENTER;
+    if(popcount(CENTRE_BLACK_PAWNS) != 0){
+        int amount = board.protectedAreaByBlackPawn(bitboards, CENTRE_BLACK_PAWNS);
+
+            score -= 60*amount;
+            score += 20*(popcount(CENTRE_BLACK_PAWNS) - amount);
+    }
+    else
+        score+=60;
+
+
+    
+
+    if(stage==EARLY_GAME || stage==MIDGAME){
+
+        //KINGS
+        score += board.getIfCastledW() == true? 100 : -40; 
+        score -= board.getIfCastledB() == true? 100 : -40; 
+
+        score -= popcount(bitboards[WHITE_KING] & NEAR_CENTER) == 0? 0 : 50;
+        score -= popcount(bitboards[WHITE_KING] & CENTER)      == 0? 0 : 70;
+
+        score += popcount(bitboards[BLACK_KING] & NEAR_CENTER) == 0? 0 : 50;
+        score += popcount(bitboards[BLACK_KING] & CENTER)      == 0? 0 : 70;
+
+        
+        
+
+
+    }
 
 
 

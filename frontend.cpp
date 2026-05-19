@@ -154,6 +154,7 @@ void Frontend::render(){
         for(int square=0; square<64; square++){
             if(bb & (1ULL << square)){
 
+            
                 int row = 7 - (square / 8);
                 int col = square % 8;
                 
@@ -259,6 +260,12 @@ void Frontend::render(){
         window->draw(*modeText);
 
     }
+
+    if(mode==1){
+        modeText->setString("Press W -> Play As White\nPress B -> Play As Black");
+        window->draw(modeBox);
+        window->draw(*modeText);
+    }
     
     window->display();
 }
@@ -318,7 +325,7 @@ void Frontend::events(){
                 --moveIndex;
                 refreshColors();
                 }
-                else if(dragging == false && moveIndex>1 && mode == 1){
+                else if(dragging == false && moveIndex>1 && mode > 2){
                 chessboard.undo();
                 chessboard.undo();
                 moveIndex -= 2;
@@ -343,6 +350,14 @@ void Frontend::events(){
 
             if(keyPressed->scancode == sf::Keyboard::Scancode::Num2 && mode == 0){
                 mode=2;
+            }
+            if(keyPressed->scancode == sf::Keyboard::Scancode::W && mode == 1){
+                mode=3;
+                AI_turn=BLACK;
+            }
+            if(keyPressed->scancode == sf::Keyboard::Scancode::B && mode == 1){
+                mode=4;
+                AI_turn=WHITE;
             }
         } 
 
@@ -715,7 +730,7 @@ void Frontend::run(){
             break;
 
         render();
-        if(mode == true)
+        if(mode > 2)
             handlerAI();
     }    
 }

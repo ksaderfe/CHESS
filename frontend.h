@@ -24,7 +24,7 @@ class Frontend{
         Move moveStack[1000];
         int moveIndex;
 
-        U8 AI_turn = BLACK; //have to change later!!!!!!!!!
+        U8 AI_turn;
         int AI_depth = 5;
 
         unsigned int width;

@@ -59,3 +59,14 @@ inline U8 popcount(U64 x){
     }
     return count;
 }
+
+inline U8 cappedCount(U64 x, int max){
+
+    int count = popcount(x);
+
+    if(count>max)
+        return max;
+
+    else
+        return count;
+}

@@ -107,3 +107,7 @@ return 0;
 
 .Important bug!!! AI moves before taking promotion into consideration!!!
 */
+
+
+
+//GLITCH ON MAC -> RESIZING DOESNT WORK CORRECTLY

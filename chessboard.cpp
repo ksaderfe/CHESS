@@ -144,6 +144,89 @@ bool Chessboard::getIfCastledB(){
 
 
 
+int Chessboard::gamePhase(U64* bitboards){
+
+    int phase=0;
+
+    phase += cappedCount(bitboards[WHITE_QUEEN], 1)*4;
+    phase += cappedCount(bitboards[BLACK_QUEEN], 1)*4;
+
+    phase += cappedCount(bitboards[WHITE_ROOK], 2)*2;
+    phase += cappedCount(bitboards[BLACK_ROOK], 2)*2;
+
+    phase += cappedCount(bitboards[WHITE_KNIGHT], 2);
+    phase += cappedCount(bitboards[BLACK_KNIGHT], 2);
+    phase += cappedCount(bitboards[WHITE_BISHOP], 2);
+    phase += cappedCount(bitboards[BLACK_BISHOP], 2);
+
+    return phase;
+
+}
+
+GameStage Chessboard::getGameStage(U64* bitboards){
+
+
+    int phase = gamePhase(bitboards);
+
+    if(phase>=18)
+        return EARLY_GAME;
+
+    else if(phase>=8)
+        return MIDGAME;
+
+    else
+        return ENDGAME;
+
+}
+
+bool Chessboard::protectedByWhitePawn(U64* bitboards, U8 square){
+
+    U64 target = 1ULL << square;
+
+    U64 attacks = ((bitboards[WHITE_PAWN] & ~0x0101010101010101ULL) << 7) | ((bitboards[WHITE_PAWN] & ~0x8080808080808080ULL) << 9);
+
+    return attacks & target;
+}
+
+bool Chessboard::protectedByBlackPawn(U64* bitboards, U8 square){
+
+    U64 target = 1ULL << square;
+
+    U64 attacks = ((bitboards[BLACK_PAWN] & ~0x0101010101010101ULL) >> 9) | ((bitboards[BLACK_PAWN] & ~0x8080808080808080ULL) >> 7);
+
+    return attacks & target;
+}
+
+int Chessboard::protectedAreaByBlackPawn(U64* bitboards, U64 area){
+
+    U8 square;
+    int amount=0;
+
+    while(area){
+        square = lsbIndex(area);
+        area &= area - 1;
+
+        if(protectedByBlackPawn(bitboards, square)) amount++;
+    }
+
+    return amount;
+}
+
+int Chessboard::protectedAreaByWhitePawn(U64* bitboards, U64 area){
+
+    U8 square;
+    int amount=0;
+
+    while(area){
+        square = lsbIndex(area);
+        area &= area - 1;
+
+        if(protectedByWhitePawn(bitboards, square)) amount++;
+    }
+
+    return amount;
+}
+
 //=========================FOR MOVING=========================//
 
 
@@ -471,6 +554,7 @@ void Chessboard::pseudoMoves(Move* moves, int& numMoves){
                 moves[numMoves++] = {origin, square, BLACK_ROOK};
                 moves[numMoves++] = {origin, square, BLACK_BISHOP};
                 moves[numMoves++] = {origin, square, BLACK_KNIGHT};
+
             }
             else moves[numMoves++] = {origin, square, EMPTY};
         }
@@ -925,32 +1009,30 @@ void Chessboard::resetBoard(){
 
 
             diagonalRays[squareIndex][0] = 0;
-            for(int x2 = x1+1, y2 = y1+1;   x2<8 && y2<8; ++x2, ++y2) diagonalRays[squareIndex][0] |= U64(1) << (7-y2)*8 + x2;
+            for(int x2 = x1+1, y2 = y1+1;   x2<8 && y2<8; ++x2, ++y2) diagonalRays[squareIndex][0] |= U64(1) << ((7-y2)*8 + x2);
             
             diagonalRays[squareIndex][1] = 0;
-            for(int x2 = x1+1, y2 = y1-1;  x2<8 && y2>=0; ++x2, --y2) diagonalRays[squareIndex][1] |= U64(1) << (7-y2)*8 + x2;
+            for(int x2 = x1+1, y2 = y1-1;  x2<8 && y2>=0; ++x2, --y2) diagonalRays[squareIndex][1] |= U64(1) << ((7-y2)*8 + x2);
 
             diagonalRays[squareIndex][2] = 0;
-            for(int x2 = x1-1, y2 = y1-1; x2>=0 && y2>=0; --x2, --y2) diagonalRays[squareIndex][2] |= U64(1) << (7-y2)*8 + x2;
+            for(int x2 = x1-1, y2 = y1-1; x2>=0 && y2>=0; --x2, --y2) diagonalRays[squareIndex][2] |= U64(1) << ((7-y2)*8 + x2);
             
             diagonalRays[squareIndex][3] = 0;
-            for(int x2 = x1-1, y2 = y1+1;  x2>=0 && y2<8; --x2, ++y2) diagonalRays[squareIndex][3] |= U64(1) << (7-y2)*8 + x2;
+            for(int x2 = x1-1, y2 = y1+1;  x2>=0 && y2<8; --x2, ++y2) diagonalRays[squareIndex][3] |= U64(1) << ((7-y2)*8 + x2);
 
 
             cardinalRays[squareIndex][0] = 0;
-            for(int x2 = x1+1;  x2<8; ++x2) cardinalRays[squareIndex][0] |= U64(1) << (7-y1)*8 + x2;
+            for(int x2 = x1+1;  x2<8; ++x2) cardinalRays[squareIndex][0] |= U64(1) << ((7-y1)*8 + x2);
             
             cardinalRays[squareIndex][1] = 0;
-            for(int x2 = x1-1; x2>=0; --x2) cardinalRays[squareIndex][1] |= U64(1) << (7-y1)*8 + x2;
+            for(int x2 = x1-1; x2>=0; --x2) cardinalRays[squareIndex][1] |= U64(1) << ((7-y1)*8 + x2);
 
             cardinalRays[squareIndex][2] = 0;
-            for(int y2 = y1+1;  y2<8; ++y2) cardinalRays[squareIndex][2] |= U64(1) << (7-y2)*8 + x1;
+            for(int y2 = y1+1;  y2<8; ++y2) cardinalRays[squareIndex][2] |= U64(1) << ((7-y2)*8 + x1);
             
             cardinalRays[squareIndex][3] = 0;
-            for(int y2 = y1-1; y2>=0; --y2) cardinalRays[squareIndex][3] |= U64(1) << (7-y2)*8 + x1;
+            for(int y2 = y1-1; y2>=0; --y2) cardinalRays[squareIndex][3] |= U64(1) << ((7-y2)*8 + x1);
              
         }
     }
-
-
 }

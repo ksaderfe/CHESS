@@ -27,7 +27,13 @@
 #define BLACK 14
 #define DRAW 15
 
+enum GameStage{
 
+    EARLY_GAME,
+    MIDGAME,
+    ENDGAME
+
+};
 struct Move{
 
     //coordinates
@@ -114,7 +120,13 @@ class Chessboard{
         U8 whiteKingSquare();
         U8 blackKingSquare();
 
-        
+
+
+        bool protectedByWhitePawn(U64* bitboards, U8 square);
+        bool protectedByBlackPawn(U64* bitboards, U8 square);
+
+        int protectedAreaByWhitePawn(U64* bitboards, U64 area); //will check if slows engine down too much.
+        int protectedAreaByBlackPawn(U64* bitboards, U64 area);
 
         bool getIfCastledW();
         bool getIfCastledB();
@@ -127,6 +139,9 @@ class Chessboard{
         bool softDraw();
         U8 isTerminal();
 
+
+        int gamePhase(U64* bitboards);
+        GameStage getGameStage(U64* bitboards);
 
         Chessboard();
         ~Chessboard();
