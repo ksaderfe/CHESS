@@ -36,6 +36,151 @@ return hash;
 
 //=========================GETTERS & SETTERS & HELPERS=========================//
 
+void Chessboard::setPosition(std::string fen){
+
+    stackIndex=0;
+
+    for(int i=0; i<64; ++i) setPiece(EMPTY, i);
+
+        stateStack[stackIndex].WKC           = false;
+        stateStack[stackIndex].WQC           = false;
+        stateStack[stackIndex].BKC           = false;
+        stateStack[stackIndex].BQC           = false;
+        stateStack[stackIndex].passantTarget = false;
+        stateStack[stackIndex].turn          = WHITE;
+
+        std::stringstream ss;
+        ss.str(fen);
+
+        std::string boardString;
+        std::string turn;
+        std::string castling;
+        std::string passant;
+        std::string halfMoves;
+        std::string fullMoves;
+
+        ss >> boardString;
+        ss >> turn;
+        ss >> castling;
+        ss >> passant;
+        ss >> halfMoves;
+        ss >> fullMoves;
+
+    
+    int x=0, y=0;
+
+    for(int i=0; i<boardString.length(); ++i){
+
+        char c    = boardString[i];
+        U8 square = (7-y)*8 + x;
+
+        if(c == '/'){
+            x=0;
+            ++y;
+        }
+        else if(c >= '0' && c<='9')
+            x += c - '0';
+
+
+
+        //BLACK    
+
+        else if(c == 'p'){
+
+            setPiece(BLACK_PAWN, square);
+            ++x;
+        }
+        else if(c == 'n'){
+
+            setPiece(BLACK_KNIGHT, square);
+            ++x;
+        }
+        else if(c == 'b'){
+
+            setPiece(BLACK_BISHOP, square);
+            ++x;
+        }
+        else if(c == 'r'){
+
+            setPiece(BLACK_ROOK, square);
+            ++x;
+        }
+        else if(c == 'q'){
+
+            setPiece(BLACK_QUEEN, square);
+            ++x;
+        }
+        else if(c == 'k'){
+
+            setPiece(BLACK_KING, square);
+            ++x;
+        }
+        
+        //WHITE
+
+        else if(c == 'P'){
+
+            setPiece(WHITE_PAWN, square);
+            ++x;
+        }
+        else if(c == 'N'){
+
+            setPiece(WHITE_KNIGHT, square);
+            ++x;
+        }
+        else if(c == 'B'){
+
+            setPiece(WHITE_BISHOP, square);
+            ++x;
+        }
+        else if(c == 'R'){
+
+            setPiece(WHITE_ROOK, square);
+            ++x;
+        }
+        else if(c == 'Q'){
+
+            setPiece(WHITE_QUEEN, square);
+            ++x;
+        }
+        else if(c == 'K'){
+
+            setPiece(WHITE_KING, square);
+            ++x;
+        }
+    }
+
+         if(turn == "b") stateStack[stackIndex].turn=BLACK;
+    else if(turn == "w") stateStack[stackIndex].turn=WHITE;
+
+
+
+
+    for(int i=0; i< castling.length(); ++i){
+
+        char c = castling[i];
+
+             if(c == 'C') stateStack[stackIndex].WKC = true;
+        else if(c == 'Q') stateStack[stackIndex].WQC = true;
+        else if(c == 'c') stateStack[stackIndex].BKC = true;
+        else if(c == 'q') stateStack[stackIndex].BQC = true;
+    }
+
+    if(passant.length() >= 2){
+
+        U8 passant_square = (passant[1] - '1')*8 + (passant[0] - 'a');
+        stateStack[stackIndex].passantTarget = 1ULL << passant_square;
+
+    }
+
+    stateStack[stackIndex].halfMoves = std::stoi(halfMoves);
+    stateStack[stackIndex].hash = hash();
+}
+
+
+
+
+
 BoardState* Chessboard::getState() const{
     return stateStack + stackIndex;
 }

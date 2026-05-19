@@ -9,7 +9,8 @@
 
 #include<iostream>
 #include<vector>
-
+#include<sstream>
+#include<string>
 
 
 
@@ -96,7 +97,8 @@ class Frontend{
 
     public:
 
-    
+        void UCI();
+
         Frontend(std::string location[], std::string Font);
         ~Frontend();
         void run();

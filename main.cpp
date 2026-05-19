@@ -2,7 +2,6 @@
 #include"frontend.h"
 
 
-
 int main(){
 
 //======IN MAIN FOR EASIER REPLACEMENT OF SPRITES======//
@@ -24,6 +23,8 @@ std::string location[12]={
 };
 
 std::string Font = "./assets/Font/font.otf";
+
+
 
 
 Frontend frontend(location, Font);

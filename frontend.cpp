@@ -681,6 +681,148 @@ void Frontend::handlerAI(){
 }
 
 
+void Frontend::UCI(){
+
+    while(true){
+
+        std::string command = "";
+        std::getline(std::cin, command);
+
+
+        if(command == "uci"){
+            std::cout<<"id name GiaTonPoutso\n";
+            std::cout<<"id author ksaderfos\n";
+            std::cout<<"uciok\n";
+
+        }
+        if(command.substr(0,7) == "isready"){
+            std::cout<<"readyok\n";
+        }
+        if(command.substr(0,10) == "ucinewgame"){
+            chessboard.resetBoard();
+        }
+        if(command.substr(0,8) == "position"){
+            std::stringstream ss;
+
+            ss.str(command.substr(9));
+
+            std::string posString = "";
+            std::string str = "";
+
+            while(ss >> str){
+                if(str == "moves") break;
+            
+                posString += str + " ";
+            }
+
+            if(posString.substr(0, 0) == "startpos"){
+
+                chessboard.resetBoard();
+            }
+            else if(posString.substr(0, 3) == "fen"){
+
+                chessboard.setPosition(posString.substr(4));
+            }
+
+            std::string moveString = "";
+            while(ss >> moveString){
+
+                Move move;
+
+                move.from =  (moveString[1] - '1')*8 + (moveString[0] - 'a');
+                move.to   =  (moveString[3] - '1')*8 + (moveString[2] - 'a');
+                move.promotion = EMPTY;
+
+                if(moveString.length() > 4){
+
+                    switch(moveString[4]){
+
+                        case 'q':
+                        move.promotion = chessboard.getTurn() == WHITE? WHITE_QUEEN : BLACK_QUEEN;
+                        break;
+
+                        case 'r':
+                        move.promotion = chessboard.getTurn() == WHITE? WHITE_ROOK : BLACK_ROOK;
+                        break;
+
+                        case 'b':
+                        move.promotion = chessboard.getTurn() == WHITE? WHITE_BISHOP : BLACK_BISHOP;
+                        break;
+
+                        case 'n':
+                        move.promotion = chessboard.getTurn() == WHITE? WHITE_KNIGHT : BLACK_KNIGHT;
+                        break;
+
+                        default:
+                        break;
+
+                    }
+                }
+
+                chessboard.move(move);
+
+            }
+        }
+
+        if(command.substr(0, 2) == "go"){
+
+            std::stringstream ss;
+            ss.str(command.substr(3));
+
+            int engineDepth = 0;
+            std::string token = "";
+
+            while(ss >> token){
+                if(token == "depth") ss >>engineDepth;
+
+                Move bestMove = search.bestMove(chessboard, engineDepth);
+
+                std::string moveString = "";
+
+                int x1 = bestMove.from % 8;
+                int y1 = bestMove.from / 8;
+
+                int x2 = bestMove.to % 8;
+                int y2 = bestMove.to / 8;
+
+
+                moveString.push_back('a' + x1);
+                moveString.push_back('1' + y1);
+                moveString.push_back('a' + x2);
+                moveString.push_back('1' + y2);
+
+
+                switch (bestMove.promotion){
+
+                    case WHITE_QUEEN:
+                    case BLACK_QUEEN:
+                        moveString.push_back('q');
+                        break; 
+                    case WHITE_ROOK:
+                    case BLACK_ROOK:
+                        moveString.push_back('r');
+                        break; 
+                    case WHITE_BISHOP:
+                    case BLACK_BISHOP:
+                        moveString.push_back('b');
+                        break; 
+                    case WHITE_KNIGHT:
+                    case BLACK_KNIGHT:
+                        moveString.push_back('n');
+                        break; 
+                    default:
+                        break;
+                }
+
+                std::cout<<"bestMove " + moveString + "\n";
+            }
+        }
+
+        if(command.substr(0,4) == "quit"){
+            exit(0);
+        }
+    }
+}
 
 
 
@@ -690,6 +832,19 @@ void Frontend::handlerAI(){
 //===================================CONSTRUCTION===================================//
 
 Frontend::Frontend(std::string location[], std::string Font): sprites(12){
+
+    std::cout<<"Select uci or gui: ";
+    std::string MODE = "";
+    std::getline(std::cin, MODE);
+
+    if(MODE == "uci"){
+        std::cout<<"id name GiaTonPoutso\n";
+        std::cout<<"id author ksaderfos\n";
+        std::cout<<"uciok\n";
+
+        UCI();
+    }
+
 
     mode = 0;
 
@@ -713,6 +868,9 @@ Frontend::Frontend(std::string location[], std::string Font): sprites(12){
     window= new sf::RenderWindow(sf::VideoMode::getDesktopMode(), "SHIT CHESS", sf::Style::Default, sf::State::Fullscreen); //NEW TO CREATE IN HEAP, TO DYNAMICALLY MANAGE
     
     resetScreen();
+
+ 
+
 
 }
 

@@ -5,6 +5,7 @@
 #include<random>
 #include"bitops.h"
 
+#include<sstream>
 
 
 #define WHITE_PAWN 0
@@ -142,6 +143,8 @@ class Chessboard{
 
         int gamePhase(U64* bitboards);
         GameStage getGameStage(U64* bitboards);
+
+        void setPosition(std::string fen);
 
         Chessboard();
         ~Chessboard();
